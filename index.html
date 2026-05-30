@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Al-Qur'an Online — Baca, Dengar, Tadabbur</title>
+<meta name="description" content="Aplikasi Al-Qur'an online: 114 surat, audio murattal, terjemahan & pencarian AI." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --brand: #00b4d8;
+    --bg: #fafafa;
+    --bg2: #eef4fb;
+    --bg3: #e0ecf8;
+    --fg: #0a1128;
+    --muted: #5b6478;
+    --card: #ffffff;
+    --accent: #f0f6fc;
+  }
+  html.dark {
+    --bg: #0a0a0a;
+    --bg2: #0a1128;
+    --bg3: #0a1a3a;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --card: #0e1530;
+    --accent: #102043;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg3) 100%);
+    background-attachment: fixed;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .outline-brand { outline: 2px solid var(--brand); outline-offset: 0; border-radius: 10px; }
+  .font-arabic { font-family: 'Scheherazade New', 'Amiri', serif; }
+
+  /* Layout */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in oklab, var(--bg2) 70%, transparent);
+    backdrop-filter: blur(8px);
+    padding: 12px 16px;
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .logo { font-weight: 800; letter-spacing: .5px; font-size: 18px; cursor: pointer; }
+  .logo span { color: var(--brand); }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 14px; font-size: 14px; font-weight: 600;
+    border-radius: 8px; cursor: pointer; border: none;
+    outline: 2px solid var(--brand); outline-offset: 0;
+    background: #000; color: #fff; transition: background .15s;
+  }
+  .tab.active { background: var(--brand); color: #000; }
+  .theme-btn {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: var(--card); border: none; cursor: pointer;
+    outline: 2px solid var(--brand); outline-offset: 0; border-radius: 8px;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 140px; }
+
+  /* Cards */
+  .card {
+    background: var(--card); padding: 16px; border-radius: 10px;
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .surat-card { cursor: pointer; transition: transform .12s, background .15s; }
+  .surat-card:hover { background: var(--accent); transform: translateY(-1px); }
+  .surat-row { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    border-radius: 8px; font-weight: 700; color: var(--brand); flex-shrink: 0;
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .surat-name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .surat-name .latin { font-weight: 600; }
+  .surat-name .arab { color: var(--brand); font-size: 22px; }
+  .meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Hero */
+  .hero { margin-bottom: 24px; padding: 20px; border-radius: 12px; background: color-mix(in oklab, var(--card) 70%, transparent); outline: 2px solid var(--brand); }
+  .hero h1 { margin: 0; font-size: 24px; }
+  .hero p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  input, select, textarea, button.input-btn {
+    font-family: inherit; font-size: 14px;
+    padding: 10px 14px; width: 100%;
+    background: var(--card); color: var(--fg);
+    border: none; border-radius: 8px;
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 16px; font-weight: 600; font-size: 14px;
+    background: var(--brand); color: #000; border: none; cursor: pointer;
+    border-radius: 8px; outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .btn-ghost { background: var(--card); color: var(--fg); }
+  .icon-btn {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border: none; cursor: pointer; border-radius: 8px;
+    background: var(--card); color: var(--fg);
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .icon-btn.primary { background: var(--brand); color: #000; }
+
+  /* Ayat */
+  .ayat { padding: 16px; margin-bottom: 12px; border-radius: 10px; background: var(--card); outline: 2px solid var(--brand); }
+  .ayat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .arab-text { font-family: 'Scheherazade New', 'Amiri', serif; text-align: right; line-height: 2; font-size: 32px; margin: 0; }
+  .latin-text { margin: 8px 0 0; font-size: 14px; color: var(--muted); font-style: italic; }
+  .id-text { margin: 8px 0 0; font-size: 14px; }
+  .note-area { margin-top: 12px; min-height: 60px; resize: vertical; }
+
+  /* Loading + errors */
+  .loading { padding: 32px; text-align: center; color: var(--muted); }
+  .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--brand); border-top-color: transparent;
+    animation: spin .8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box {
+    padding: 20px; border-radius: 10px; background: var(--card);
+    outline: 2px solid var(--brand); text-align: center; max-width: 420px; margin: 24px auto;
+  }
+  .error-box p { color: #ef4444; font-weight: 600; margin: 0 0 12px; }
+
+  /* Audio player */
+  .player {
+    position: fixed; bottom: 12px; left: 12px; right: 12px;
+    max-width: 900px; margin: 0 auto; padding: 12px;
+    background: var(--card); border-radius: 10px; z-index: 50;
+    outline: 2px solid var(--brand); outline-offset: 0;
+    display: none;
+  }
+  .player.active { display: flex; align-items: center; gap: 12px; }
+  .play-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--brand); color: #000; border: none; cursor: pointer;
+    display: grid; place-items: center; flex-shrink: 0;
+    outline: 2px solid var(--brand); outline-offset: 0;
+  }
+  .player-info { flex: 1; min-width: 0; }
+  .player-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-range { width: 100%; accent-color: var(--brand); }
+  .player-times { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* Section heading */
+  h2.section-title { margin: 0 0 16px; font-size: 22px; }
+  .hidden { display: none !important; }
+  a { color: var(--brand); text-decoration: none; }
+  .small { font-size: 12px; color: var(--muted); }
+  .tafsir-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--accent); outline: 2px solid var(--brand); font-size: 14px; }
+  .tafsir-box .label { color: var(--brand); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .back-link { display: inline-block; font-size: 14px; margin-bottom: 12px; cursor: pointer; }
+  .pager { display: flex; justify-content: space-between; gap: 8px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="logo" data-route="index"><span>Al-Qur'an</span> Online</div>
+    <nav id="tabs">
+      <button class="tab active" data-route="index">Surat</button>
+      <button class="tab" data-route="juz">Juz</button>
+      <button class="tab" data-route="cari">Cari AI</button>
+      <button class="tab" data-route="bookmark">Bookmark</button>
+    </nav>
+    <button class="theme-btn" id="theme-toggle" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="player" id="player">
+  <button class="play-btn" id="play-toggle" aria-label="Play"></button>
+  <div class="player-info">
+    <div class="player-title" id="player-title"></div>
+    <input type="range" class="player-range" id="player-range" min="0" max="0" value="0" step="0.1" />
+    <div class="player-times"><span id="time-cur">0:00</span><span id="time-dur">0:00</span></div>
+  </div>
+  <button class="icon-btn" id="player-close" aria-label="Close">✕</button>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG + STATE
+========================================================= */
+const API = "https://equran.id/api/v2";
+const VECTOR_URL = "https://equran.id/api/vector";
+
+const QARI = {
+  "01": "Mishary Rashid Al-Afasy",
+  "02": "Abdurrahman As-Sudais",
+  "03": "Abdul Basit Abdus Samad",
+  "04": "Ibrahim Al-Dossari",
+  "05": "Misyari Rasyid Al-Afasi"
+};
+
+const JUZ_LIST = [
+  [1,1,1,"Al-Fatihah",2,141,"Al-Baqarah"],
+  [2,2,142,"Al-Baqarah",2,252,"Al-Baqarah"],
+  [3,2,253,"Al-Baqarah",3,92,"Ali 'Imran"],
+  [4,3,93,"Ali 'Imran",4,23,"An-Nisa"],
+  [5,4,24,"An-Nisa",4,147,"An-Nisa"],
+  [6,4,148,"An-Nisa",5,81,"Al-Ma'idah"],
+  [7,5,82,"Al-Ma'idah",6,110,"Al-An'am"],
+  [8,6,111,"Al-An'am",7,87,"Al-A'raf"],
+  [9,7,88,"Al-A'raf",8,40,"Al-Anfal"],
+  [10,8,41,"Al-Anfal",9,92,"At-Taubah"],
+  [11,9,93,"At-Taubah",11,5,"Hud"],
+  [12,11,6,"Hud",12,52,"Yusuf"],
+  [13,12,53,"Yusuf",14,52,"Ibrahim"],
+  [14,15,1,"Al-Hijr",16,128,"An-Nahl"],
+  [15,17,1,"Al-Isra",18,74,"Al-Kahf"],
+  [16,18,75,"Al-Kahf",20,135,"Taha"],
+  [17,21,1,"Al-Anbiya",22,78,"Al-Hajj"],
+  [18,23,1,"Al-Mu'minun",25,20,"Al-Furqan"],
+  [19,25,21,"Al-Furqan",27,55,"An-Naml"],
+  [20,27,56,"An-Naml",29,45,"Al-'Ankabut"],
+  [21,29,46,"Al-'Ankabut",33,30,"Al-Ahzab"],
+  [22,33,31,"Al-Ahzab",36,27,"Ya-Sin"],
+  [23,36,28,"Ya-Sin",39,31,"Az-Zumar"],
+  [24,39,32,"Az-Zumar",41,46,"Fussilat"],
+  [25,41,47,"Fussilat",45,37,"Al-Jasiyah"],
+  [26,46,1,"Al-Ahqaf",51,30,"Az-Zariyat"],
+  [27,51,31,"Az-Zariyat",57,29,"Al-Hadid"],
+  [28,58,1,"Al-Mujadilah",66,12,"At-Tahrim"],
+  [29,67,1,"Al-Mulk",77,50,"Al-Mursalat"],
+  [30,78,1,"An-Naba",114,6,"An-Nas"]
+];
+
+const state = {
+  theme: localStorage.getItem("quran-theme") || "dark",
+  qari: localStorage.getItem("quran-qari") || "01",
+  bookmarks: JSON.parse(localStorage.getItem("quran-bookmarks") || "[]"),
+  notes: JSON.parse(localStorage.getItem("quran-notes") || "{}"),
+  suratList: null,
+  route: "index",
+  routeParam: null
+};
+
+function save() {
+  localStorage.setItem("quran-theme", state.theme);
+  localStorage.setItem("quran-qari", state.qari);
+  localStorage.setItem("quran-bookmarks", JSON.stringify(state.bookmarks));
+  localStorage.setItem("quran-notes", JSON.stringify(state.notes));
+}
+
+/* =========================================================
+   THEME
+========================================================= */
+const themeBtn = document.getElementById("theme-toggle");
+function renderTheme() {
+  document.documentElement.classList.toggle("dark", state.theme === "dark");
+  themeBtn.innerHTML = state.theme === "dark"
+    ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+    : '<svg width="22" height="22" viewBox="0 0 24 24" fill="#000"><circle cx="12" cy="12" r="4"/><g stroke="#000" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/><line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/></g></svg>';
+}
+themeBtn.addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; save(); renderTheme(); });
+
+/* =========================================================
+   ROUTER
+========================================================= */
+function navigate(route, param) {
+  state.route = route; state.routeParam = param || null;
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.route === route);
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  render();
+}
+document.querySelectorAll("[data-route]").forEach(el => {
+  el.addEventListener("click", () => navigate(el.dataset.route));
+});
+
+/* =========================================================
+   API
+========================================================= */
+async function api(url, init) {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error("Gagal fetch data dari equran.id (" + res.status + ")");
+  const json = await res.json();
+  return json.data;
+}
+const fetchSuratList = () => api(API + "/surat");
+const fetchSuratDetail = (n) => api(API + "/surat/" + n);
+const fetchTafsir = (n) => api(API + "/tafsir/" + n);
+async function vectorSearch(query, limit = 10) {
+  const res = await fetch(VECTOR_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, limit })
+  });
+  if (!res.ok) throw new Error("Gagal fetch data dari equran.id");
+  const j = await res.json();
+  return j.data || j.hits || j.results || [];
+}
+
+/* =========================================================
+   AUDIO PLAYER
+========================================================= */
+const audio = document.getElementById("audio");
+const player = document.getElementById("player");
+const playToggle = document.getElementById("play-toggle");
+const playerTitle = document.getElementById("player-title");
+const playerRange = document.getElementById("player-range");
+const timeCur = document.getElementById("time-cur");
+const timeDur = document.getElementById("time-dur");
+
+function fmtTime(s) {
+  if (!isFinite(s)) return "0:00";
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ":" + String(r).padStart(2, "0");
+}
+function setPlayIcon(playing) {
+  playToggle.innerHTML = playing
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+}
+function playAudio(url, title) {
+  audio.src = url;
+  playerTitle.textContent = title;
+  player.classList.add("active");
+  audio.play().catch(() => {});
+}
+playToggle.addEventListener("click", () => {
+  if (audio.paused) audio.play(); else audio.pause();
+});
+audio.addEventListener("play", () => setPlayIcon(true));
+audio.addEventListener("pause", () => setPlayIcon(false));
+audio.addEventListener("timeupdate", () => {
+  playerRange.value = audio.currentTime;
+  timeCur.textContent = fmtTime(audio.currentTime);
+});
+audio.addEventListener("loadedmetadata", () => {
+  playerRange.max = audio.duration;
+  timeDur.textContent = fmtTime(audio.duration);
+});
+audio.addEventListener("ended", () => setPlayIcon(false));
+playerRange.addEventListener("input", () => { audio.currentTime = +playerRange.value; });
+document.getElementById("player-close").addEventListener("click", () => {
+  audio.pause(); audio.src = ""; player.classList.remove("active");
+});
+setPlayIcon(false);
+
+/* =========================================================
+   HELPERS
+========================================================= */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isBookmarked(s, a) {
+  return state.bookmarks.some(b => b.surat === s && b.ayat === a);
+}
+function toggleBookmark(b) {
+  const i = state.bookmarks.findIndex(x => x.surat === b.surat && x.ayat === b.ayat);
+  if (i >= 0) state.bookmarks.splice(i, 1);
+  else state.bookmarks.push(b);
+  save();
+}
+function loadingHTML(label) {
+  return '<div class="loading"><div class="spinner"></div>' + (label || "Memuat...") + '</div>';
+}
+function errorHTML(msg, retryId) {
+  return '<div class="error-box"><p>' + esc(msg || "Gagal fetch data dari equran.id") + '</p>'
+    + (retryId ? '<button class="btn" id="' + retryId + '">Coba Lagi</button>' : '') + '</div>';
+}
+
+/* =========================================================
+   VIEWS
+========================================================= */
+const app = document.getElementById("app");
+
+async function renderIndex() {
+  app.innerHTML = `
+    <section class="hero">
+      <h1>Al-Qur'an Al-Karim Powerd By M.Soleh</h1>
+      <p>114 surat · audio murattal · terjemahan & tafsir</p>
+      <input id="search-input" placeholder="Cari surat (nama / arti / nomor)..." style="margin-top:16px" />
+    </section>
+    <div id="list-area">${loadingHTML()}</div>
+  `;
+  try {
+    if (!state.suratList) state.suratList = await fetchSuratList();
+    drawList(state.suratList);
+    document.getElementById("search-input").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = !q ? state.suratList : state.suratList.filter(s =>
+        s.namaLatin.toLowerCase().includes(q) ||
+        s.arti.toLowerCase().includes(q) ||
+        String(s.nomor) === q
+      );
+      drawList(filtered);
+    });
+  } catch (e) {
+    document.getElementById("list-area").innerHTML = errorHTML(e.message, "retry-index");
+    document.getElementById("retry-index").addEventListener("click", renderIndex);
+  }
+}
+function drawList(list) {
+  const html = '<div class="grid">' + list.map(s => `
+    <div class="card surat-card" data-go="${s.nomor}">
+      <div class="surat-row">
+        <div class="badge">${s.nomor}</div>
+        <div style="flex:1;min-width:0">
+          <div class="surat-name">
+            <span class="latin">${esc(s.namaLatin)}</span>
+            <span class="arab font-arabic">${esc(s.nama)}</span>
+          </div>
+          <div class="meta">${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</div>
+        </div>
+      </div>
+    </div>
+  `).join("") + '</div>';
+  document.getElementById("list-area").innerHTML = html;
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => navigate("surat", el.dataset.go));
+  });
+}
+
+async function renderSurat(nomor) {
+  app.innerHTML = loadingHTML();
+  try {
+    const s = await fetchSuratDetail(nomor);
+    const qariOptions = Object.entries(QARI).map(([k, v]) =>
+      `<option value="${k}" ${k === state.qari ? "selected" : ""}>${k} — ${esc(v)}</option>`
+    ).join("");
+    app.innerHTML = `
+      <a class="back-link" data-back>← Daftar Surat</a>
+      <section class="card" style="text-align:center">
+        <div class="font-arabic" style="font-size:36px;color:var(--brand)">${esc(s.nama)}</div>
+        <h1 style="margin:4px 0 0">${esc(s.namaLatin)}</h1>
+        <p class="small">${esc(s.arti)} · ${s.jumlahAyat} ayat · ${esc(s.tempatTurun)}</p>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <select id="qari-select" style="width:auto">${qariOptions}</select>
+          <button class="btn" id="play-full">▶ Putar Full</button>
+          <button class="btn btn-ghost" id="toggle-tafsir">Lihat Tafsir</button>
+        </div>
+        <p class="small" style="margin-top:12px">${s.deskripsi || ""}</p>
+      </section>
+      <div id="ayat-list" style="margin-top:16px"></div>
+      <div class="pager">
+        ${s.suratSebelumnya ? `<button class="btn btn-ghost" data-go="${s.suratSebelumnya.nomor}">← ${esc(s.suratSebelumnya.namaLatin)}</button>` : '<span></span>'}
+        ${s.suratSelanjutnya ? `<button class="btn btn-ghost" data-go="${s.suratSelanjutnya.nomor}" style="margin-left:auto">${esc(s.suratSelanjutnya.namaLatin)} →</button>` : ''}
+      </div>
+    `;
+    document.querySelector("[data-back]").addEventListener("click", () => navigate("index"));
+    document.getElementById("qari-select").addEventListener("change", e => {
+      state.qari = e.target.value; save();
+    });
+    document.getElementById("play-full").addEventListener("click", () => {
+      playAudio(s.audioFull[state.qari], s.namaLatin + " — " + QARI[state.qari]);
+    });
+
+    let showTafsir = false; let tafsirData = null;
+    const drawAyat = () => {
+      document.getElementById("ayat-list").innerHTML = s.ayat.map(a => {
+        const bm = isBookmarked(s.nomor, a.nomorAyat);
+        const noteKey = s.nomor + ":" + a.nomorAyat;
+        const note = state.notes[noteKey] || "";
+        const tafsir = showTafsir && tafsirData ? tafsirData.ayat.find(x => x.ayat === a.nomorAyat) : null;
+        return `
+          <div class="ayat">
+            <div class="ayat-head">
+              <div class="badge" style="width:36px;height:36px;font-size:13px">${a.nomorAyat}</div>
+              <div class="row">
+                <button class="icon-btn primary" data-play="${a.nomorAyat}" aria-label="Play">▶</button>
+                <button class="icon-btn" data-bm="${a.nomorAyat}" style="${bm ? 'color:var(--brand)' : ''}">${bm ? '★' : '☆'}</button>
+              </div>
+            </div>
+            <p class="arab-text">${esc(a.teksArab)}</p>
+            <p class="latin-text">${esc(a.teksLatin)}</p>
+            <p class="id-text">${esc(a.teksIndonesia)}</p>
+            ${tafsir ? `<div class="tafsir-box"><div class="label">Tafsir</div>${esc(tafsir.teks)}</div>` : ''}
+            <textarea class="note-area" data-note="${a.nomorAyat}" placeholder="Catatan pribadi...">${esc(note)}</textarea>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-play]").forEach(el => {
+        el.addEventListener("click", () => {
+          const a = s.ayat.find(x => x.nomorAyat == el.dataset.play);
+          playAudio(a.audio[state.qari], s.namaLatin + " : " + a.nomorAyat);
+        });
+      });
+      document.querySelectorAll("[data-bm]").forEach(el => {
+        el.addEventListener("click", () => {
+          const num = +el.dataset.bm;
+          toggleBookmark({ surat: s.nomor, ayat: num, namaSurat: s.namaLatin, createdAt: Date.now() });
+          drawAyat();
+        });
+      });
+      document.querySelectorAll("[data-note]").forEach(el => {
+        el.addEventListener("input", e => {
+          state.notes[s.nomor + ":" + e.target.dataset.note] = e.target.value;
+          save();
+        });
+      });
+    };
+    drawAyat();
+
+    document.getElementById("toggle-tafsir").addEventListener("click", async (ev) => {
+      showTafsir = !showTafsir;
+      ev.target.textContent = showTafsir ? "Sembunyikan Tafsir" : "Lihat Tafsir";
+      if (showTafsir && !tafsirData) {
+        try { tafsirData = await fetchTafsir(s.nomor); } catch (e) { alert(e.message); }
+      }
+      drawAyat();
+    });
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => navigate("surat", el.dataset.go));
+    });
+  } catch (e) {
+    app.innerHTML = errorHTML(e.message, "retry-surat");
+    document.getElementById("retry-surat").addEventListener("click", () => renderSurat(nomor));
+  }
+}
+
+function renderJuz() {
+  app.innerHTML = `
+    <h2 class="section-title">30 Juz Al-Qur'an</h2>
+    <div class="grid">
+      ${JUZ_LIST.map(j => `
+        <div class="card surat-card" data-go="${j[1]}">
+          <div class="surat-row">
+            <div class="badge" style="width:48px;height:48px;font-size:18px">${j[0]}</div>
+            <div>
+              <div style="font-weight:600">Juz ${j[0]}</div>
+              <div class="meta">${esc(j[3])} ${j[2]} → ${esc(j[6])} ${j[5]}</div>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => navigate("surat", el.dataset.go));
+  });
+}
+
+function renderCari() {
+  app.innerHTML = `
+    <h2 class="section-title">Pencarian Semantik (AI)</h2>
+    <p class="small" style="margin:0 0 16px">Tanya dengan bahasa natural — contoh: "tentang sabar dalam ujian", "kisah Nabi Yusuf".</p>
+    <div class="row">
+      <input id="q-input" placeholder="Ketik pertanyaanmu..." style="flex:1;min-width:200px" />
+      <button class="btn" id="q-go">Cari</button>
+    </div>
+    <div id="q-result" style="margin-top:24px"></div>
+  `;
+  const go = async () => {
+    const q = document.getElementById("q-input").value.trim();
+    if (!q) return;
+    const area = document.getElementById("q-result");
+    area.innerHTML = loadingHTML("Mencari...");
+    try {
+      const hits = await vectorSearch(q, 10);
+      if (!hits.length) { area.innerHTML = '<p style="text-align:center;color:var(--muted)">Tidak ada hasil.</p>'; return; }
+      area.innerHTML = hits.map(h => `
+        <div class="ayat surat-card" data-go="${h.surat}" style="cursor:pointer">
+          <div class="small" style="color:var(--brand)">Surat ${h.surat} · Ayat ${h.ayat}${h.namaSurat ? " · " + esc(h.namaSurat) : ""}</div>
+          ${h.teksArab ? `<p class="arab-text" style="font-size:28px">${esc(h.teksArab)}</p>` : ''}
+          ${h.teksIndonesia ? `<p class="id-text">${esc(h.teksIndonesia)}</p>` : ''}
+        </div>
+      `).join("");
+      document.querySelectorAll("#q-result [data-go]").forEach(el => {
+        el.addEventListener("click", () => navigate("surat", el.dataset.go));
+      });
+    } catch (e) {
+      area.innerHTML = errorHTML(e.message, "retry-q");
+      document.getElementById("retry-q").addEventListener("click", go);
+    }
+  };
+  document.getElementById("q-go").addEventListener("click", go);
+  document.getElementById("q-input").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+function renderBookmark() {
+  if (!state.bookmarks.length) {
+    app.innerHTML = `<h2 class="section-title">Bookmark</h2><p class="small">Belum ada ayat yang ditandai.</p>`;
+    return;
+  }
+  app.innerHTML = `
+    <h2 class="section-title">Bookmark</h2>
+    <div>${state.bookmarks.map(b => {
+      const note = state.notes[b.surat + ":" + b.ayat];
+      return `
+        <div class="ayat" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="flex:1;min-width:0;cursor:pointer" data-go="${b.surat}">
+            <div style="font-weight:600">${esc(b.namaSurat)} : ${b.ayat}</div>
+            <div class="small">Surat ${b.surat} · ${new Date(b.createdAt).toLocaleDateString("id-ID")}</div>
+            ${note ? `<div style="margin-top:4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 ${esc(note)}</div>` : ''}
+          </div>
+          <button class="btn btn-ghost" data-rm='${JSON.stringify(b)}'>Hapus</button>
+        </div>
+      `;
+    }).join("")}</div>
+  `;
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => navigate("surat", el.dataset.go));
+  });
+  document.querySelectorAll("[data-rm]").forEach(el => {
+    el.addEventListener("click", () => {
+      toggleBookmark(JSON.parse(el.dataset.rm));
+      renderBookmark();
+    });
+  });
+}
+
+function render() {
+  switch (state.route) {
+    case "surat": return renderSurat(state.routeParam);
+    case "juz": return renderJuz();
+    case "cari": return renderCari();
+    case "bookmark": return renderBookmark();
+    default: return renderIndex();
+  }
+}
+
+/* =========================================================
+   BOOT
+========================================================= */
+renderTheme();
+render();
+</script>
+</body>
+</html>
